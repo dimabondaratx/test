@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Builder's Permit Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .permit-info {
+            margin-bottom: 25px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 13px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 15px;
+        }
+
+        .requirements {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .requirements h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .requirements ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .requirements li {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            color: #555;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .requirements li:last-child {
+            border-bottom: none;
+        }
+
+        .requirements li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .error {
+            border-color: #e74c3c !important;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .results h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Builder's Permit Application</h1>
+        <p class="subtitle">Apply for your construction permit and get detailed requirements</p>
+
+        <form id="permitForm" class="form-section">
+            <div class="form-group">
+                <label for="address">Property Address *</label>
+                <input
+                    type="text"
+                    id="address"
+                    name="address"
+                    placeholder="123 Main Street, City, State ZIP"
+                    required
+                >
+                <p class="error-message" id="addressError">Please enter a valid address</p>
+                <p class="input-hint">Enter the complete address where the construction will take place</p>
+            </div>
+
+            <div class="form-group">
+                <label for="permitType">Permit Type *</label>
+                <select id="permitType" name="permitType" required>
+                    <option value="">-- Select Permit Type --</option>
+                    <option value="new-construction">New Construction</option>
+                    <option value="renovation">Renovation/Remodel</option>
+                    <option value="addition">Addition</option>
+                    <option value="demolition">Demolition</option>
+                    <option value="electrical">Electrical Work</option>
+                    <option value="plumbing">Plumbing Work</option>
+                    <option value="hvac">HVAC Installation</option>
+                    <option value="roofing">Roofing</option>
+                    <option value="fencing">Fencing</option>
+                    <option value="deck">Deck/Patio</option>
+                </select>
+                <p class="error-message" id="permitTypeError">Please select a permit type</p>
+            </div>
+
+            <div class="form-group">
+                <label for="projectDescription">Project Description</label>
+                <textarea
+                    id="projectDescription"
+                    name="projectDescription"
+                    placeholder="Briefly describe your project..."
+                ></textarea>
+                <p class="input-hint">Optional: Provide additional details about your project</p>
+            </div>
+
+            <button type="submit">Get Permit Details</button>
+        </form>
+
+        <div id="results" class="results">
+            <h2>Your Permit Details</h2>
+
+            <div class="permit-info">
+                <div class="info-item">
+                    <div class="info-label">Property Address</div>
+                    <div class="info-value" id="displayAddress"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Permit Type</div>
+                    <div class="info-value" id="displayPermitType"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Estimated Processing Time</div>
+                    <div class="info-value" id="displayProcessingTime"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Estimated Fee</div>
+                    <div class="info-value" id="displayFee"></div>
+                </div>
+            </div>
+
+            <div class="requirements">
+                <h3>Required Documents & Information</h3>
+                <ul id="requirementsList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const permitData = {
+            'new-construction': {
+                name: 'New Construction Permit',
+                processingTime: '4-6 weeks',
+                fee: '$500 - $2,000 (based on project size)',
+                requirements: [
+                    'Completed permit application form',
+                    'Site plan showing property boundaries and building location',
+                    'Architectural drawings and blueprints',
+                    'Structural engineering plans',
+                    'Property deed or proof of ownership',
+                    'Soil test results',
+                    'Energy compliance calculations',
+                    'Contractor license and insurance information',
+                    'Zoning approval documentation',
+                    'Environmental impact assessment (if applicable)'
+                ]
+            },
+            'renovation': {
+                name: 'Renovation/Remodel Permit',
+                processingTime: '2-4 weeks',
+                fee: '$200 - $800',
+                requirements: [
+                    'Completed permit application form',
+                    'Detailed scope of work description',
+                    'Floor plans showing existing and proposed changes',
+                    'Structural plans (if load-bearing walls affected)',
+                    'Electrical and plumbing plans (if applicable)',
+                    'Contractor license and insurance',
+                    'Property owner authorization',
+                    'Photos of existing conditions'
+                ]
+            },
+            'addition': {
+                name: 'Addition Permit',
+                processingTime: '3-5 weeks',
+                fee: '$400 - $1,500',
+                requirements: [
+                    'Completed permit application form',
+                    'Site plan showing existing structure and proposed addition',
+                    'Architectural drawings of addition',
+                    'Structural engineering plans',
+                    'Foundation details',
+                    'Electrical and plumbing plans',
+                    'Energy code compliance documentation',
+                    'Contractor license and insurance',
+                    'Setback and zoning compliance verification'
+                ]
+            },
+            'demolition': {
+                name: 'Demolition Permit',
+                processingTime: '1-2 weeks',
+                fee: '$150 - $500',
+                requirements: [
+                    'Completed permit application form',
+                    'Site plan showing structure to be demolished',
+                    'Asbestos inspection report',
+                    'Utility disconnection confirmations',
+                    'Demolition contractor license and insurance',
+                    'Debris disposal plan',
+                    'Erosion control plan',
+                    'Neighbor notification proof'
+                ]
+            },
+            'electrical': {
+                name: 'Electrical Work Permit',
+                processingTime: '1-2 weeks',
+                fee: '$75 - $300',
+                requirements: [
+                    'Completed permit application form',
+                    'Electrical plan drawings',
+                    'Load calculations',
+                    'Licensed electrician information',
+                    'Scope of work description',
+                    'Panel schedule (for service upgrades)',
+                    'Product specifications for major equipment'
+                ]
+            },
+            'plumbing': {
+                name: 'Plumbing Work Permit',
+                processingTime: '1-2 weeks',
+                fee: '$75 - $300',
+                requirements: [
+                    'Completed permit application form',
+                    'Plumbing plan drawings',
+                    'Fixture schedule',
+                    'Licensed plumber information',
+                    'Scope of work description',
+                    'Water supply and drainage plans',
+                    'Gas line plans (if applicable)'
+                ]
+            },
+            'hvac': {
+                name: 'HVAC Installation Permit',
+                processingTime: '1-2 weeks',
+                fee: '$100 - $350',
+                requirements: [
+                    'Completed permit application form',
+                    'HVAC system specifications',
+                    'Equipment manufacturer data sheets',
+                    'Ductwork plans',
+                    'Load calculations',
+                    'Licensed HVAC contractor information',
+                    'Energy efficiency compliance documentation',
+                    'Ventilation plans'
+                ]
+            },
+            'roofing': {
+                name: 'Roofing Permit',
+                processingTime: '1 week',
+                fee: '$100 - $250',
+                requirements: [
+                    'Completed permit application form',
+                    'Roof plan showing pitch and materials',
+                    'Material specifications',
+                    'Licensed roofing contractor information',
+                    'Scope of work description',
+                    'Structural analysis (if adding significant weight)',
+                    'Manufacturer warranties'
+                ]
+            },
+            'fencing': {
+                name: 'Fencing Permit',
+                processingTime: '3-5 days',
+                fee: '$50 - $150',
+                requirements: [
+                    'Completed permit application form',
+                    'Site plan showing fence location',
+                    'Fence height and material specifications',
+                    'Property survey or plat map',
+                    'Neighbor acknowledgment (if on property line)',
+                    'HOA approval (if applicable)',
+                    'Setback requirements confirmation'
+                ]
+            },
+            'deck': {
+                name: 'Deck/Patio Permit',
+                processingTime: '1-2 weeks',
+                fee: '$100 - $400',
+                requirements: [
+                    'Completed permit application form',
+                    'Site plan showing deck/patio location',
+                    'Structural drawings with dimensions',
+                    'Foundation/footing details',
+                    'Material specifications',
+                    'Railing and stair details',
+                    'Contractor license and insurance',
+                    'Setback compliance verification'
+                ]
+            }
+        };
+
+        const form = document.getElementById('permitForm');
+        const results = document.getElementById('results');
+        const addressInput = document.getElementById('address');
+        const permitTypeInput = document.getElementById('permitType');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Reset error states
+            addressInput.classList.remove('error');
+            permitTypeInput.classList.remove('error');
+            document.getElementById('addressError').classList.remove('show');
+            document.getElementById('permitTypeError').classList.remove('show');
+
+            // Validate
+            let isValid = true;
+
+            if (!addressInput.value.trim()) {
+                addressInput.classList.add('error');
+                document.getElementById('addressError').classList.add('show');
+                isValid = false;
+            }
+
+            if (!permitTypeInput.value) {
+                permitTypeInput.classList.add('error');
+                document.getElementById('permitTypeError').classList.add('show');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                return;
+            }
+
+            // Get form data
+            const address = addressInput.value;
+            const permitType = permitTypeInput.value;
+            const permitInfo = permitData[permitType];
+
+            // Display results
+            document.getElementById('displayAddress').textContent = address;
+            document.getElementById('displayPermitType').textContent = permitInfo.name;
+            document.getElementById('displayProcessingTime').textContent = permitInfo.processingTime;
+            document.getElementById('displayFee').textContent = permitInfo.fee;
+
+            // Display requirements
+            const requirementsList = document.getElementById('requirementsList');
+            requirementsList.innerHTML = '';
+            permitInfo.requirements.forEach(req => {
+                const li = document.createElement('li');
+                li.textContent = req;
+                requirementsList.appendChild(li);
+            });
+
+            // Show results
+            results.classList.add('show');
+            results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        // Remove error state on input
+        addressInput.addEventListener('input', function() {
+            if (this.value.trim()) {
+                this.classList.remove('error');
+                document.getElementById('addressError').classList.remove('show');
+            }
+        });
+
+        permitTypeInput.addEventListener('change', function() {
+            if (this.value) {
+                this.classList.remove('error');
+                document.getElementById('permitTypeError').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
